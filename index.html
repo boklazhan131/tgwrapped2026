@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Telegram Итоги 2026</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            user-select: none;
+        }
+        /* Полоски прогресса как в Stories */
+        .progress-container { display: flex; gap: 6px; width: 100%; z-index: 10; }
+        .progress-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.25); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: #fff; transition: width 0.2s linear; }
+        .progress-fill.active { width: 100%; }
+
+        /* Слайды */
+        .slide {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex: 1;
+            animation: fadeIn 0.4s ease;
+        }
+        .slide.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+        .avatar {
+            width: 110px; height: 110px; border-radius: 50%;
+            border: 3px solid #38bdf8; margin-bottom: 20px;
+            object-fit: cover; background: #1e293b;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 42px; font-weight: bold;
+        }
+        .badge {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            padding: 6px 14px; border-radius: 20px; font-size: 13px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 16px; display: inline-block;
+        }
+        h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.2; }
+        .big-num {
+            font-size: 54px; font-weight: 900;
+            background: linear-gradient(90deg, #38bdf8, #f472b6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin: 16px 0;
+        }
+        p { font-size: 17px; color: #cbd5e1; max-width: 320px; line-height: 1.5; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px; padding: 24px; width: 100%; max-width: 350px;
+            margin-top: 20px; text-align: left;
+        }
+        .card-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .card-row:last-child { border-bottom: none; }
+        .card-label { color: #94a3b8; font-size: 15px; }
+        .card-val { font-weight: 700; font-size: 15px; color: #fff; }
+
+        .btn {
+            background: #fff; color: #0f172a; border: none;
+            padding: 16px 32px; border-radius: 16px; font-size: 17px;
+            font-weight: 700; width: 100%; max-width: 350px; cursor: pointer;
+            z-index: 10; transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar"><div class="progress-fill active" id="p0"></div></div>
+        <div class="progress-bar"><div class="progress-fill" id="p1"></div></div>
+        <div class="progress-bar"><div class="progress-fill" id="p2"></div></div>
+        <div class="progress-bar"><div class="progress-fill" id="p3"></div></div>
+    </div>
+
+    <!-- Слайд 1: Приветствие -->
+    <div class="slide active" id="slide0">
+        <div class="avatar" id="userAvatar">😎</div>
+        <div class="badge" id="premBadge">Telegram User</div>
+        <h1>Привет, <span id="userName">Друг</span>!</h1>
+        <p>2026 год подходит к концу. Давай посмотрим, каким он был для твоего аккаунта в Telegram.</p>
+    </div>
+
+    <!-- Слайд 2: Возраст аккаунта по ID -->
+    <div class="slide" id="slide1">
+        <div class="badge">Твой стаж</div>
+        <h1>Ты в Telegram уже</h1>
+        <div class="big-num" id="accYears">~5 лет</div>
+        <p id="accDesc">Твой аккаунт был создан примерно в 2021 году. Ты видел, как менялся мессенджер!</p>
+    </div>
+
+    <!-- Слайд 3: Статус и ранг -->
+    <div class="slide" id="slide2">
+        <div class="badge">Твой ранг</div>
+        <h1 id="rankTitle">Олдскул сети</h1>
+        <div class="big-num" id="topPercent">ТОП 15%</div>
+        <p>Столько пользователей зарегистрировались позже тебя. Настоящий ветеран цифровой эпохи.</p>
+    </div>
+
+    <!-- Слайд 4: Финальная карточка -->
+    <div class="slide" id="slide3">
+        <div class="badge">Итоги 2026</div>
+        <h1>Твой паспорт Telegram</h1>
+        <div class="card">
+            <div class="card-row"><span class="card-label">Профиль</span><span class="card-val" id="cardUser">@user</span></div>
+            <div class="card-row"><span class="card-label">ID аккаунта</span><span class="card-val" id="cardId">000000000</span></div>
+            <div class="card-row"><span class="card-label">Год регистрации</span><span class="card-val" id="cardReg">2021</span></div>
+            <div class="card-row"><span class="card-label">Статус</span><span class="card-val" id="cardPrem">Базовый</span></div>
+            <div class="card-row"><span class="card-label">Язык</span><span class="card-val" id="cardLang">RU</span></div>
+        </div>
+    </div>
+
+    <button class="btn" id="nextBtn" onclick="nextSlide()">Дальше →</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        const user = tg.initDataUnsafe?.user || {
+            id: 745829104,
+            first_name: "Алексей",
+            username: "alex_dev",
+            language_code: "ru",
+            is_premium: true
+        };
+
+        // Определение примерного года регистрации по Telegram ID
+        function estimateRegYear(id) {
+            if (id < 100000000) return { year: 2015, top: "ТОП 2%", rank: "Легенда Telegram" };
+            if (id < 300000000) return { year: 2017, top: "ТОП 8%", rank: "Хранитель чатов" };
+            if (id < 700000000) return { year: 2019, top: "ТОП 18%", rank: "Опытный юзер" };
+            if (id < 1500000000) return { year: 2021, top: "ТОП 35%", rank: "Свой человек" };
+            if (id < 5500000000) return { year: 2023, top: "ТОП 60%", rank: "Активный участник" };
+            return { year: 2025, top: "ТОП 85%", rank: "Новая волна" };
+        }
+
+        const regData = estimateRegYear(user.id);
+        const yearsInTg = Math.max(1, 2026 - regData.year);
+
+        // Заполняем данные на слайдах
+        document.getElementById('userName').innerText = user.first_name;
+        if (user.photo_url) {
+            document.getElementById('userAvatar').innerHTML = `<img src="${user.photo_url}" style="width:100%;height:100%;border-radius:50%;">`;
+        } else {
+            document.getElementById('userAvatar').innerText = user.first_name[0].toUpperCase();
+        }
+
+        if (user.is_premium) {
+            document.getElementById('premBadge').innerText = "⭐ Telegram Premium";
+            document.getElementById('cardPrem').innerText = "Premium ⭐";
+        }
+
+        document.getElementById('accYears').innerText = `~${yearsInTg} ${yearsInTg === 1 ? 'год' : (yearsInTg < 5 ? 'года' : 'лет')}`;
+        document.getElementById('accDesc').innerText = `Твой ID (${user.id}) говорит о том, что ты с нами примерно с ${regData.year} года.`;
+        document.getElementById('rankTitle').innerText = regData.rank;
+        document.getElementById('topPercent').innerText = regData.top;
+
+        document.getElementById('cardUser').innerText = user.username ? `@${user.username}` : user.first_name;
+        document.getElementById('cardId').innerText = user.id;
+        document.getElementById('cardReg').innerText = `~${regData.year} год`;
+        document.getElementById('cardLang').innerText = (user.language_code || 'ru').toUpperCase();
+
+        // Переключение слайдов
+        let currentSlide = 0;
+        const totalSlides = 4;
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                document.getElementById(`slide${currentSlide}`).classList.remove('active');
+                currentSlide++;
+                document.getElementById(`slide${currentSlide}`).classList.add('active');
+                document.getElementById(`p${currentSlide}`).classList.add('active');
+                
+                if (currentSlide === totalSlides - 1) {
+                    document.getElementById('nextBtn').innerText = "Поделиться с друзьями 🚀";
+                }
+            } else {
+                // Поделиться ссылкой на бота прямо в Telegram
+                const shareText = `Мои итоги 2026 в Telegram: я в мессенджере с ${regData.year} года (${regData.rank})! Проверь свой аккаунт 👇`;
+                tg.openTelegramLink(`https://t.me{encodeURIComponent(shareText)}`);
+            }
+        }
+    </script>
+</body>
+  </html>
